@@ -1,0 +1,42 @@
+{
+    "Kanto": {
+        "w": 1361,
+        "h": 825,
+        "image": "Screenshot 2025-11-22 120838.png"
+    },
+    "Johto": {
+        "w": 1286,
+        "h": 871,
+        "image": "Screenshot 2025-11-22 120805.png"
+    },
+    "Hoenn": {
+        "image": "Hoenn.png",
+        "w": 1080,
+        "h": 678
+    },
+    "Sinnoh": {
+        "image": "Sinnoh.webp",
+        "w": 1080,
+        "h": 915
+    },
+    "Unova": {
+        "image": "Unova.webp",
+        "w": 1080,
+        "h": 701
+    },
+    "Kalos": {
+        "image": "Kalos.webp",
+        "w": 1080,
+        "h": 709
+    },
+    "Alola": {
+        "image": "Alola.webp",
+        "w": 1080,
+        "h": 648
+    },
+    "Galar": {
+        "image": "Galar.webp",
+        "w": 1080,
+        "h": 2179
+    }
+}

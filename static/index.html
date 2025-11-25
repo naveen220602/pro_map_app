@@ -1,0 +1,1464 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>PRO Map Explorer</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  
+  <!-- Leaflet Core CSS/JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  
+  <style>
+    /* ========================================
+       GAMING VIBE - ENHANCED STYLES
+    ======================================== */
+    
+    @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;600;700&family=Orbitron:wght@700;900&display=swap');
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* Animated Gradient Background */
+    body {
+      margin: 0;
+      background: linear-gradient(-45deg, #0a0e1a, #1a1625, #0f1419, #1e1135);
+      background-size: 400% 400%;
+      animation: gradientShift 15s ease infinite;
+      color: #e6eef6;
+      font-family: 'Rajdhani', sans-serif;
+      overflow: hidden;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    /* Particle Canvas Background */
+    #particles-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+      opacity: 0.3;
+    }
+
+    /* ========================================
+       SIDEBAR - GAMING PANEL
+    ======================================== */
+    #sidebar {
+      position: fixed;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 350px;
+      background: linear-gradient(180deg, rgba(10, 14, 26, 0.95) 0%, rgba(20, 16, 35, 0.95) 100%);
+      backdrop-filter: blur(10px);
+      padding: 20px;
+      overflow-y: auto;
+      box-shadow: 
+        4px 0 30px rgba(0, 255, 255, 0.2),
+        inset -1px 0 20px rgba(0, 255, 255, 0.1);
+      border-right: 2px solid rgba(0, 255, 255, 0.3);
+      z-index: 1000;
+      animation: slideInLeft 0.6s ease-out;
+    }
+
+    @keyframes slideInLeft {
+      from {
+        transform: translateX(-100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateX(0);
+        opacity: 1;
+      }
+    }
+
+    /* Custom Scrollbar */
+    #sidebar::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    #sidebar::-webkit-scrollbar-track {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 10px;
+    }
+
+    #sidebar::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #00ffff, #0099ff);
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0, 255, 255, 0.5);
+    }
+
+    /* Main Title */
+    #sidebar h2 {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 26px;
+      color: #00ffff;
+      text-shadow: 
+        0 0 10px rgba(0, 255, 255, 0.8),
+        0 0 20px rgba(0, 255, 255, 0.4),
+        0 0 30px rgba(0, 255, 255, 0.2);
+      border-bottom: 3px solid rgba(0, 255, 255, 0.4);
+      padding-bottom: 12px;
+      margin-bottom: 20px;
+      animation: glow 2s ease-in-out infinite;
+      letter-spacing: 2px;
+    }
+
+    @keyframes glow {
+      0%, 100% { text-shadow: 0 0 10px rgba(0, 255, 255, 0.8), 0 0 20px rgba(0, 255, 255, 0.4); }
+      50% { text-shadow: 0 0 20px rgba(0, 255, 255, 1), 0 0 30px rgba(0, 255, 255, 0.6), 0 0 40px rgba(0, 255, 255, 0.3); }
+    }
+
+    #sidebar h3 {
+      font-family: 'Orbitron', sans-serif;
+      margin-top: 25px;
+      color: #00ccff;
+      border-bottom: 2px solid rgba(0, 204, 255, 0.3);
+      padding-bottom: 8px;
+      font-size: 18px;
+      letter-spacing: 1px;
+      text-shadow: 0 0 5px rgba(0, 204, 255, 0.5);
+    }
+    
+
+    /* Filter Groups */
+    .filter-group {
+      margin-bottom: 15px;
+      animation: fadeInUp 0.4s ease-out backwards;
+    }
+
+    .filter-group:nth-child(1) { animation-delay: 0.1s; }
+    .filter-group:nth-child(2) { animation-delay: 0.2s; }
+    .filter-group:nth-child(3) { animation-delay: 0.3s; }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .filter-group-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .filter-group-row .filter-group {
+      flex: 1;
+      margin-bottom: 0;
+    }
+
+    /* Labels */
+    #sidebar label {
+      display: block;
+      margin-top: 8px;
+      margin-bottom: 6px;
+      color: #00ddff;
+      font-weight: 600;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      text-shadow: 0 0 5px rgba(0, 221, 255, 0.3);
+    }
+
+    /* Inputs and Selects */
+    #sidebar input[type="text"],
+    #sidebar select,
+    #sidebar textarea {
+      background: linear-gradient(135deg, rgba(15, 20, 35, 0.9), rgba(25, 30, 50, 0.9));
+      border: 2px solid rgba(0, 200, 255, 0.3);
+      color: #e6eef6;
+      padding: 10px 12px;
+      border-radius: 8px;
+      width: 100%;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 14px;
+      transition: all 0.3s ease;
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+    }
+
+    #sidebar input[type="text"]:focus,
+    #sidebar select:focus {
+      outline: none;
+      border-color: #00ffff;
+      box-shadow: 
+        0 0 15px rgba(0, 255, 255, 0.4),
+        inset 0 2px 5px rgba(0, 0, 0, 0.3);
+      transform: translateY(-2px);
+    }
+
+    #sidebar select {
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%2300ffff' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 35px;
+    }
+
+    /* Dropdown options styling */
+    #sidebar select option {
+      background: #1a1f2e;
+      color: #e6eef6;
+      padding: 10px;
+    }
+
+    #sidebar select option:hover,
+    #sidebar select option:checked {
+      background: linear-gradient(135deg, rgba(0, 200, 255, 0.3), rgba(0, 150, 255, 0.3));
+      color: #00ffff;
+    }
+
+    /* Checkbox Styling */
+    #sidebar input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      appearance: none;
+      background: rgba(15, 20, 35, 0.9);
+      border: 2px solid rgba(0, 200, 255, 0.5);
+      border-radius: 4px;
+      position: relative;
+      transition: all 0.3s ease;
+    }
+
+    #sidebar input[type="checkbox"]:checked {
+      background: linear-gradient(135deg, #00ffff, #0099ff);
+      border-color: #00ffff;
+      box-shadow: 0 0 10px rgba(0, 255, 255, 0.6);
+    }
+
+    #sidebar input[type="checkbox"]:checked::after {
+      content: '✓';
+      position: absolute;
+      top: -2px;
+      left: 2px;
+      color: #000;
+      font-size: 14px;
+      font-weight: bold;
+    }
+
+    /* Buttons */
+    .button-primary,
+    #sidebar button,
+    #sidebar input[type="submit"] {
+      margin-top: 10px;
+      width: 100%;
+      background: linear-gradient(135deg, #00a8ff 0%, #0077cc 100%);
+      border: 2px solid rgba(0, 200, 255, 0.5);
+      padding: 12px;
+      color: white;
+      font-weight: 700;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 15px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      border-radius: 8px;
+      box-shadow: 
+        0 4px 15px rgba(0, 168, 255, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .button-primary::before,
+    #sidebar button::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+
+    .button-primary:hover::before,
+    #sidebar button:hover::before {
+      width: 300px;
+      height: 300px;
+    }
+
+    .button-primary:hover,
+    #sidebar button:hover {
+      transform: translateY(-3px);
+      box-shadow: 
+        0 6px 25px rgba(0, 255, 255, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      border-color: #00ffff;
+    }
+
+    .button-primary:active,
+    #sidebar button:active {
+      transform: translateY(-1px);
+    }
+
+    .button-secondary {
+      background: linear-gradient(135deg, #2b2d30 0%, #1a1c1e 100%);
+      border: 2px solid #ff4444;
+    }
+
+    .button-secondary:hover {
+      background: linear-gradient(135deg, #c62828 0%, #b71c1c 100%);
+      border-color: #ff5555;
+      box-shadow: 0 6px 25px rgba(255, 68, 68, 0.5);
+    }
+
+    /* Zone Editor Button */
+    .zone-toggle-btn {
+      position: absolute;
+      top: 20px;
+      left: 370px;
+      z-index: 1500;
+      animation: fadeIn 0.8s ease-out 0.5s backwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .zone-toggle-btn button {
+      padding: 12px 20px;
+      background: linear-gradient(135deg, #1e88e5, #0d47a1);
+      color: white;
+      border: 2px solid rgba(30, 136, 229, 0.5);
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      font-family: 'Rajdhani', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      box-shadow: 
+        0 4px 15px rgba(30, 136, 229, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      transition: all 0.3s ease;
+    }
+
+    .zone-toggle-btn button:hover {
+      background: linear-gradient(135deg, #42a5f5, #1976d2);
+      transform: translateY(-3px);
+      box-shadow: 0 6px 25px rgba(66, 165, 245, 0.6);
+      border-color: #42a5f5;
+    }
+
+    /* ========================================
+       MAP CONTAINER
+    ======================================== */
+    #map {
+      position: absolute;
+      left: 350px;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      background: #0b0c0d;
+      box-shadow: inset 0 0 50px rgba(0, 0, 0, 0.8);
+    }
+
+    /* ========================================
+       POKEMON CARDS - PREMIUM HOLOGRAPHIC DESIGN
+    ======================================== */
+    .card {
+      background: 
+        linear-gradient(135deg, 
+          rgba(15, 20, 30, 0.95) 0%,
+          rgba(25, 30, 45, 0.95) 50%,
+          rgba(15, 20, 30, 0.95) 100%);
+      border-radius: 16px;
+      margin-bottom: 18px;
+      box-shadow: 
+        0 10px 40px rgba(0, 0, 0, 0.7),
+        0 0 0 1px rgba(0, 255, 255, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      position: relative;
+      padding: 0;
+      overflow: hidden;
+      cursor: pointer;
+      border: 2px solid rgba(0, 200, 255, 0.3);
+      animation: cardAppear 0.6s ease-out backwards;
+    }
+
+    @keyframes cardAppear {
+      from {
+        opacity: 0;
+        transform: translateY(40px) rotateX(-20deg);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) rotateX(0);
+      }
+    }
+
+    /* Holographic shimmer effect */
+    .card::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: linear-gradient(
+        45deg,
+        transparent 30%,
+        rgba(0, 255, 255, 0.1) 50%,
+        transparent 70%
+      );
+      transform: rotate(0deg);
+      transition: transform 0.6s ease;
+      pointer-events: none;
+    }
+
+    .card:hover::before {
+      transform: rotate(180deg);
+    }
+
+    /* Glow effect on hover */
+    .card::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      border-radius: 16px;
+      background: radial-gradient(
+        circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+        rgba(0, 255, 255, 0.15),
+        transparent 50%
+      );
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      pointer-events: none;
+    }
+
+    .card:hover::after {
+      opacity: 1;
+    }
+
+    .card:hover {
+      transform: translateY(-12px) scale(1.03);
+      box-shadow: 
+        0 20px 60px rgba(0, 255, 255, 0.4),
+        0 0 0 2px rgba(0, 255, 255, 0.6),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        0 0 40px rgba(0, 200, 255, 0.3);
+      border-color: rgba(0, 255, 255, 0.7);
+    }
+
+    .card-content {
+      padding: 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Time Bar - Enhanced Neon Design */
+    .time-bar {
+      display: flex;
+      width: 100%;
+      height: 8px;
+      border-radius: 16px 16px 0 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .time-segment {
+      flex: 1;
+      position: relative;
+      animation: pulseGlow 2s ease-in-out infinite;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { 
+        opacity: 0.85;
+        filter: brightness(1);
+      }
+      50% { 
+        opacity: 1;
+        filter: brightness(1.3);
+      }
+    }
+
+    .time-segment.morning {
+      background: linear-gradient(90deg, #4CAF50, #66BB6A, #81C784);
+      box-shadow: 
+        0 0 15px rgba(76, 175, 80, 0.7),
+        inset 0 1px 3px rgba(255, 255, 255, 0.3);
+    }
+
+    .time-segment.day {
+      background: linear-gradient(90deg, #FFEB3B, #FFF176, #FDD835);
+      box-shadow: 
+        0 0 15px rgba(255, 235, 59, 0.7),
+        inset 0 1px 3px rgba(255, 255, 255, 0.3);
+    }
+
+    .time-segment.night {
+      background: linear-gradient(90deg, #2196F3, #42A5F5, #64B5F6);
+      box-shadow: 
+        0 0 15px rgba(33, 150, 243, 0.7),
+        inset 0 1px 3px rgba(255, 255, 255, 0.3);
+    }
+
+    /* Card Main Content Area */
+    .card-main {
+      padding: 16px;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      position: relative;
+    }
+
+    /* Pokemon Image Container - Enhanced */
+    .poke-img-container {
+      position: relative;
+      width: 80px;
+      height: 80px;
+      flex-shrink: 0;
+    }
+
+    .poke-img-container::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      background: linear-gradient(135deg, #00ffff, #0099ff, #00ffff);
+      border-radius: 14px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      animation: rotate 3s linear infinite;
+    }
+
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .card:hover .poke-img-container::before {
+      opacity: 0.6;
+    }
+
+    .poke-img-container img {
+      width: 80px;
+      height: 80px;
+      object-fit: contain;
+      border-radius: 12px;
+      background: linear-gradient(135deg, rgba(0, 255, 255, 0.1), rgba(0, 150, 255, 0.15));
+      padding: 8px;
+      border: 2px solid rgba(0, 200, 255, 0.4);
+      box-shadow: 
+        0 4px 20px rgba(0, 0, 0, 0.4),
+        inset 0 1px 2px rgba(255, 255, 255, 0.2);
+      transition: all 0.4s ease;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card:hover .poke-img-container img {
+      transform: scale(1.15) rotate(5deg);
+      box-shadow: 
+        0 8px 30px rgba(0, 255, 255, 0.5),
+        inset 0 1px 2px rgba(255, 255, 255, 0.3);
+      border-color: rgba(0, 255, 255, 0.8);
+    }
+
+    /* Pokemon Info Section */
+    .poke-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .poke-name {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 20px;
+      font-weight: 900;
+      color: #00ffff;
+      text-shadow: 
+        0 0 10px rgba(0, 255, 255, 0.6),
+        0 2px 4px rgba(0, 0, 0, 0.5);
+      letter-spacing: 1px;
+      margin-bottom: 2px;
+      transition: all 0.3s ease;
+    }
+
+    .card:hover .poke-name {
+      text-shadow: 
+        0 0 20px rgba(0, 255, 255, 1),
+        0 0 30px rgba(0, 255, 255, 0.6),
+        0 2px 4px rgba(0, 0, 0, 0.5);
+      transform: translateX(4px);
+    }
+
+    .poke-level {
+      font-size: 13px;
+      color: #9fb0c8;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Rarity Badge - Premium Design */
+    .rarity-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 
+        0 2px 10px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      transition: all 0.3s ease;
+    }
+
+    .rarity-badge::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      transition: left 0.5s ease;
+    }
+
+    .card:hover .rarity-badge::before {
+      left: 100%;
+    }
+
+    .rarity-common {
+      background: linear-gradient(135deg, #78909C, #90A4AE);
+      color: #263238;
+      border: 1px solid #546E7A;
+    }
+
+    .rarity-uncommon {
+      background: linear-gradient(135deg, #66BB6A, #81C784);
+      color: #1B5E20;
+      border: 1px solid #4CAF50;
+    }
+
+    .rarity-rare {
+      background: linear-gradient(135deg, #FFB74D, #FFCC80);
+      color: #E65100;
+      border: 1px solid #FF9800;
+      animation: rarePulse 2s ease-in-out infinite;
+    }
+
+    @keyframes rarePulse {
+      0%, 100% { box-shadow: 0 2px 10px rgba(255, 152, 0, 0.4); }
+      50% { box-shadow: 0 2px 20px rgba(255, 152, 0, 0.8), 0 0 30px rgba(255, 152, 0, 0.4); }
+    }
+
+    /* Stats Grid - Enhanced */
+    .poke-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px 12px;
+      margin-top: 8px;
+      padding: 12px;
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 10px;
+      border: 1px solid rgba(0, 200, 255, 0.2);
+    }
+
+    .stat-item {
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #9fb0c8;
+      transition: all 0.3s ease;
+    }
+
+    .stat-item:hover {
+      color: #00ccff;
+      transform: translateX(3px);
+    }
+
+    .stat-label {
+      font-weight: 600;
+      opacity: 0.8;
+    }
+
+    .stat-value {
+      font-weight: 800;
+      color: #00ffff;
+      text-shadow: 0 0 8px rgba(0, 255, 255, 0.4);
+      font-size: 13px;
+    }
+
+    .stat-full {
+      grid-column: span 2;
+    }
+
+    /* EV Yield - Special Styling */
+    .ev-yield {
+      grid-column: span 2;
+      padding: 8px;
+      background: linear-gradient(135deg, rgba(0, 255, 128, 0.1), rgba(0, 200, 255, 0.1));
+      border-radius: 6px;
+      border: 1px solid rgba(0, 255, 128, 0.3);
+      text-align: center;
+    }
+
+    .ev-yield .stat-value {
+      color: #00ff88;
+      text-shadow: 0 0 10px rgba(0, 255, 136, 0.5);
+    }
+
+    /* Zone Headers */
+    .zone-header {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 18px;
+      color: #00ffff;
+      text-shadow: 0 0 15px rgba(0, 255, 255, 0.7);
+      border-left: 5px solid #00ffff;
+      padding: 12px 0 12px 16px;
+      margin: 20px 0 14px 0;
+      background: linear-gradient(90deg, rgba(0, 255, 255, 0.1), transparent);
+      border-radius: 4px;
+      animation: slideInRight 0.5s ease-out;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .zone-header::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: 5px;
+      background: linear-gradient(180deg, #00ffff, #0099ff);
+      box-shadow: 0 0 10px rgba(0, 255, 255, 0.8);
+    }
+
+    @keyframes slideInRight {
+      from {
+        opacity: 0;
+        transform: translateX(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    /* Loading State */
+    .loader {
+      display: inline-block;
+      width: 50px;
+      height: 50px;
+      border: 5px solid rgba(0, 255, 255, 0.1);
+      border-top-color: #00ffff;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      box-shadow: 0 0 20px rgba(0, 255, 255, 0.3);
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Suggestions Dropdown */
+    .suggestions-list {
+      max-height: 250px;
+      overflow-y: auto;
+      background: linear-gradient(135deg, rgba(15, 20, 35, 0.98), rgba(25, 30, 50, 0.98));
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(0, 200, 255, 0.4);
+      border-top: none;
+      border-radius: 0 0 8px 8px;
+      position: absolute;
+      width: 100%;
+      z-index: 1000;
+      display: none;
+      margin-top: 2px;
+      box-shadow: 
+        0 8px 32px rgba(0, 0, 0, 0.6),
+        0 0 20px rgba(0, 255, 255, 0.2);
+    }
+
+    .suggestion-item {
+      padding: 10px 12px;
+      cursor: pointer;
+      color: #e6eef6;
+      font-size: 14px;
+      transition: all 0.2s ease;
+      border-left: 3px solid transparent;
+    }
+
+    .suggestion-item:hover {
+      background: linear-gradient(90deg, rgba(0, 200, 255, 0.2), transparent);
+      border-left-color: #00ccff;
+      padding-left: 16px;
+    }
+
+    .suggestion-item.highlight {
+      background: linear-gradient(90deg, rgba(0, 255, 255, 0.3), rgba(0, 200, 255, 0.1));
+      color: #00ffff;
+      font-weight: bold;
+      border-left-color: #00ffff;
+    }
+
+    /* Crosshair Cursor */
+    .drawing-active,
+    .drawing-active .leaflet-interactive,
+    .drawing-active .leaflet-grab {
+      cursor: crosshair !important;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 920px) {
+      #sidebar { width: 300px; }
+      #map { left: 300px; }
+      .zone-toggle-btn { left: 320px; }
+    }
+
+    /* Additional Gaming Effects */
+    .leaflet-container {
+      background: #000 !important;
+    }
+
+    /* Hide Leaflet zoom controls */
+    .leaflet-control-zoom {
+      display: none !important;
+    }
+
+    /* Scanline Effect (Subtle) */
+    body::after {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0, 255, 255, 0.03) 0px,
+        transparent 1px,
+        transparent 2px,
+        rgba(0, 255, 255, 0.03) 3px
+      );
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.3;
+    }
+
+    /* Empty state styling */
+    .empty-state {
+      padding: 40px 20px;
+      text-align: center;
+      color: #9fb0c8;
+    }
+
+    .empty-state .loader {
+      margin: 0 auto 20px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Particle Canvas for Background Effect -->
+  <canvas id="particles-canvas"></canvas>
+
+  <!-- Zone Editor Toggle Button -->
+  <div class="zone-toggle-btn">
+    <button id="toggleZoneEditorBtn">Zone Editor</button>
+  </div>
+  <div class="map-toggle-btn">
+    <button onclick="toggleAddMap()">Toggle Add Map</button>
+  </div>
+
+
+  <!-- Sidebar -->
+  <div id="sidebar">
+    <h2>PRO MAP EXPLORER</h2>
+    
+    <!-- Region Selector -->
+    <div class="filter-group">
+      <label for="regionSelect">Region</label>
+      <select id="regionSelect">
+        <option value="Kanto">Kanto</option>
+        <option value="Johto">Johto</option>
+      </select>
+    </div>
+
+    <!-- Search / Filter Group -->
+    <div style="margin-top: 15px; padding-top: 15px; border-top: 1px solid rgba(0, 255, 255, 0.1);">
+      
+      <!-- Pokémon Search -->
+      <div class="filter-group">
+        <label for="pokeSearch">Search Pokémon</label>
+        <input id="pokeSearch" placeholder="Pikachu, Eevee..." type="text">
+        <div id="pokeSuggestions" class="suggestions-list"></div>
+      </div>
+
+      <div class="filter-group-row">
+        
+        <!-- Time Filter -->
+        <div class="filter-group">
+          <label for="timeSelect">Spawn Time</label>
+          <select id="timeSelect">
+            <option value="all">All Times</option>
+            <option value="morning">Morning (Green)</option>
+            <option value="day">Day (Yellow)</option>
+            <option value="night">Night (Blue)</option>
+          </select>
+          
+          <div style="display:flex; align-items:center; margin-top:10px; gap:8px;">
+             <input type="checkbox" id="strictMode">
+             <label for="strictMode" style="margin:0; font-size:12px; text-transform:none;">Strict Mode</label>
+          </div>
+        </div>
+        
+        <!-- EV Stat Filter -->
+        <div class="filter-group">
+          <label for="evSelect">EV Stat Type</label>
+          <select id="evSelect">
+            <option value="">(None)</option>
+            <option value="hp">HP</option>
+            <option value="attack">Attack</option>
+            <option value="defense">Defense</option>
+            <option value="spattack">Sp. Atk</option>
+            <option value="spdefense">Sp. Def</option>
+            <option value="speed">Speed</option>
+          </select>
+        </div>
+
+      </div>
+
+      <!-- Rarity Filter -->
+      <div class="filter-group">
+        <label for="raritySelect">Rarity</label>
+        <select id="raritySelect">
+            <option value="">(Any)</option>
+            <option value="Common">Common</option>
+            <option value="Uncommon">Uncommon</option>
+            <option value="Rare">Rare</option>
+        </select>
+      </div>
+
+      <!-- Sorting -->
+      <div class="filter-group">
+        <label for="sortSelect">Sort Results</label>
+        <select id="sortSelect">
+          <option value="default">Default</option>
+          <option value="ev_desc">Highest Total EVs</option>
+          <option value="ev_asc">Lowest Total EVs</option>
+          <option value="stat_desc">Highest Specific Stat</option>
+        </select>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="filter-group-row" style="margin-top: 20px; gap: 10px;">
+        <button id="applyFilter" class="button-primary">Apply Filters</button>
+        <button id="resetFilter" class="button-secondary">Reset</button>
+        
+      </div>
+
+    </div>
+    <!-- Add this section to your sidebar in index.html, after the Results section -->
+
+<h3 style="margin-top: 25px;">IV Analyzer</h3>
+
+<div class="filter-group">
+  <label for="ivPaste">Paste Pokémon Data (from PRO)</label>
+  <textarea id="ivPaste" placeholder="Paste your Pokémon stats from PRO...
+Example:
+Pikachu Level: 50
+Timid Nature
+IVs: 25 HP / 30 Atk / 28 Def / 31 SpA / 29 SpD / 31 Spe" 
+    rows="6" 
+    style="resize: vertical; font-family: 'Courier New', monospace; font-size: 12px;"></textarea>
+</div>
+
+<button id="analyzeIVBtn" class="button-primary">Analyze IVs</button>
+
+<div id="ivResults" style="margin-top: 15px; display: none;">
+  <div style="background: linear-gradient(135deg, rgba(15, 20, 35, 0.9), rgba(25, 30, 50, 0.9)); 
+              border: 2px solid rgba(0, 200, 255, 0.3); 
+              border-radius: 12px; 
+              padding: 16px;
+              box-shadow: 0 8px 32px rgba(0, 0, 0, 0.6);">
+    
+    <!-- Pokemon Info Header -->
+    <div id="ivPokemonInfo" style="margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid rgba(0, 200, 255, 0.2);">
+      <div style="font-family: 'Orbitron', sans-serif; font-size: 18px; color: #00ffff; text-shadow: 0 0 10px rgba(0, 255, 255, 0.6);">
+        <span id="ivPokeName"></span> <span style="color: #9fb0c8; font-size: 14px;">Lv <span id="ivPokeLevel"></span></span>
+      </div>
+      <div style="color: #9fb0c8; font-size: 13px; margin-top: 4px;">
+        Nature: <span id="ivPokeNature" style="color: #00ccff;"></span>
+      </div>
+    </div>
+
+    <!-- Overall Stats -->
+    <div style="margin-bottom: 12px;">
+      <div style="font-weight: 600; color: #00ccff; margin-bottom: 8px;">Overall Analysis</div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-size: 13px;">
+        <div>
+          <span style="color: #9fb0c8;">Match:</span>
+          <span id="ivOverallMatch" style="color: #00ffff; font-weight: 700; margin-left: 4px;"></span>
+        </div>
+        <div>
+          <span style="color: #9fb0c8;">Total IV:</span>
+          <span id="ivTotalIV" style="color: #00ffff; font-weight: 700; margin-left: 4px;"></span>
+        </div>
+      </div>
+      <div style="margin-top: 8px; padding: 8px; background: rgba(0, 0, 0, 0.3); border-radius: 6px; border: 1px solid rgba(0, 200, 255, 0.2);">
+        <div style="color: #9fb0c8; font-size: 12px; margin-bottom: 4px;">Chance to catch better:</div>
+        <div id="ivProbBetter" style="font-weight: 700; font-size: 14px;"></div>
+      </div>
+    </div>
+
+    <!-- Individual Stats -->
+    <div>
+      <div style="font-weight: 600; color: #00ccff; margin-bottom: 8px;">Stat Comparison</div>
+      <div id="ivStatsList" style="display: flex; flex-direction: column; gap: 6px; font-size: 12px;">
+        <!-- Stats will be populated here -->
+      </div>
+    </div>
+
+    <!-- IV Values -->
+    <div style="margin-top: 12px; padding-top: 12px; border-top: 1px solid rgba(0, 200, 255, 0.2);">
+      <div style="font-weight: 600; color: #00ccff; margin-bottom: 8px;">Individual Values (IVs)</div>
+      <div id="ivValuesList" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; font-size: 12px;">
+        <!-- IVs will be populated here -->
+      </div>
+    </div>
+
+  </div>
+</div>
+<!-- Replace the map uploader section in index.html with this improved version -->
+<!-- Place this after the IV Analyzer section in the sidebar -->
+ <button id="toggleAddMapBtn" class="button-primary" style="margin-top: 25px;">
+        Toggle Add Map
+    </button>
+<div id="add-map-wrapper" style="display:none;">
+
+    <h3 style="margin-top: 25px;">Add New Map</h3>
+
+    <div id="map-uploader" style="padding: 14px; 
+                                    margin: 12px 0; 
+                                    border: 2px dashed rgba(0, 200, 255, 0.3); 
+                                    border-radius: 10px; 
+                                    background: linear-gradient(135deg, rgba(0, 0, 0, 0.3), rgba(10, 20, 30, 0.3));
+                                    transition: all 0.3s ease;">
+
+    <!-- Drop Zone -->
+    <div id="region-drop-zone" 
+        style="padding: 30px 18px; 
+                text-align: center; 
+                color: #9fb0c8; 
+                cursor: pointer;
+                border-radius: 8px;
+                background: rgba(0, 0, 0, 0.2);
+                border: 2px dashed rgba(0, 200, 255, 0.2);
+                transition: all 0.3s ease;">
+        
+        <div style="font-size: 48px; margin-bottom: 10px; opacity: 0.5;">📁</div>
+        <div style="font-weight: 600; color: #00ccff; margin-bottom: 6px;">
+        Drop image here or click to browse
+        </div>
+        <div style="font-size: 12px; color: #79d1ff; opacity: 0.8;">
+        Supports PNG, JPG, WEBP • Max 50MB
+        </div>
+    </div>
+
+    <!-- Hidden file input -->
+    <input id="region-file-input" 
+            type="file" 
+            accept="image/png,image/jpeg,image/webp,image/jpg" 
+            style="display: none;">
+
+    <!-- Image Preview -->
+    <img id="region-preview-img" 
+        style="display: none; 
+                width: 100%; 
+                margin-top: 12px; 
+                border-radius: 8px; 
+                border: 2px solid rgba(0, 200, 255, 0.3);
+                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);">
+
+    <!-- Region Name Input -->
+    <div style="margin-top: 12px;">
+        <label for="map-region-name" style="display: block; 
+                                            margin-bottom: 6px; 
+                                            color: #00ddff; 
+                                            font-weight: 600; 
+                                            font-size: 13px;
+                                            text-transform: uppercase;
+                                            letter-spacing: 1px;">
+        Region Name
+        </label>
+        <input id="map-region-name" 
+            type="text"
+            placeholder="e.g., Hoenn, Sinnoh, Unova..." 
+            style="width: 100%; 
+                    padding: 10px 12px; 
+                    border-radius: 6px; 
+                    border: 2px solid rgba(0, 200, 255, 0.3); 
+                    background: rgba(15, 20, 35, 0.9); 
+                    color: #e6eef6; 
+                    font-family: 'Rajdhani', sans-serif;
+                    font-size: 14px;">
+    </div>
+
+    <!-- Map Width Input -->
+    <div style="margin-top: 12px;">
+        <label for="map-width" style="display: block;
+                                    margin-bottom: 6px;
+                                    color: #00ddff;
+                                    font-weight: 600;
+                                    font-size: 13px;
+                                    text-transform: uppercase;
+                                    letter-spacing: 1px;">
+        Map Width (px)
+        </label>
+        <input id="map-width"
+            type="number"
+            placeholder="e.g., 2300"
+            style="width: 100%;
+                    padding: 10px 12px;
+                    border-radius: 6px;
+                    border: 2px solid rgba(0, 200, 255, 0.3);
+                    background: rgba(15, 20, 35, 0.9);
+                    color: #e6eef6;
+                    font-family: 'Rajdhani', sans-serif;
+                    font-size: 14px;">
+    </div>
+
+    <!-- Map Height Input -->
+    <div style="margin-top: 12px;">
+        <label for="map-height" style="display: block;
+                                    margin-bottom: 6px;
+                                    color: #00ddff;
+                                    font-weight: 600;
+                                    font-size: 13px;
+                                    text-transform: uppercase;
+                                    letter-spacing: 1px;">
+        Map Height (px)
+        </label>
+        <input id="map-height"
+            type="number"
+            placeholder="e.g., 1800"
+            style="width: 100%;
+                    padding: 10px 12px;
+                    border-radius: 6px;
+                    border: 2px solid rgba(0, 200, 255, 0.3);
+                    background: rgba(15, 20, 35, 0.9);
+                    color: #e6eef6;
+                    font-family: 'Rajdhani', sans-serif;
+                    font-size: 14px;">
+    </div>
+
+    <!-- Upload Button -->
+    <button id="map-upload-btn" 
+            style="width: 100%;
+                    margin-top: 12px;
+                    padding: 12px; 
+                    border-radius: 8px; 
+                    background: linear-gradient(135deg, #00a8ff, #0077cc); 
+                    color: white; 
+                    border: 2px solid rgba(0, 200, 255, 0.5); 
+                    cursor: pointer;
+                    font-weight: 700;
+                    font-family: 'Rajdhani', sans-serif;
+                    font-size: 15px;
+                    text-transform: uppercase;
+                    letter-spacing: 1.5px;
+                    transition: all 0.3s ease;">
+        Add Region
+    </button>
+
+    <!-- Status Message -->
+    <div id="map-upload-status" 
+        style="margin-top: 12px; 
+                font-size: 13px; 
+                color: #9fb0c8;
+                padding: 8px;
+                border-radius: 6px;
+                background: rgba(0, 0, 0, 0.2);
+                text-align: center;
+                min-height: 20px;">
+        Ready to upload
+    </div>
+
+    </div>
+
+    <style>
+    /* Hover effects for drop zone */
+    #region-drop-zone:hover {
+    background: rgba(0, 200, 255, 0.05);
+    border-color: rgba(0, 200, 255, 0.4);
+    }
+
+    #map-upload-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 25px rgba(0, 255, 255, 0.4);
+    border-color: #00ffff;
+    }
+
+    #map-upload-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+    }
+
+    /* Smooth drag animations */
+    #region-drop-zone.drag-hover {
+    background: rgba(0, 200, 255, 0.1) !important;
+    border-color: rgba(0, 255, 255, 0.6) !important;
+    transform: scale(1.02);
+    }
+    </style>
+</div>
+
+
+<script>
+// Add this to your app.js file
+
+document.getElementById('analyzeIVBtn').addEventListener('click', async () => {
+
+  const paste = document.getElementById('ivPaste').value.trim();
+  const resultsDiv = document.getElementById('ivResults');
+  const btn = document.getElementById('analyzeIVBtn');
+  
+  if (!paste) {
+    alert('Please paste your Pokémon data first!');
+    return;
+  }
+
+  // Show loading state
+  btn.textContent = 'Analyzing...';
+  btn.disabled = true;
+
+  try {
+    const response = await fetch('/api/analyze_iv', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ paste })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || 'Analysis failed');
+    }
+
+    // Populate results
+    document.getElementById('ivPokeName').textContent = data.pokemon.name;
+    document.getElementById('ivPokeLevel').textContent = data.pokemon.level;
+    document.getElementById('ivPokeNature').textContent = data.pokemon.nature;
+    document.getElementById('ivOverallMatch').textContent = data.analysis.overall_match + '%';
+    document.getElementById('ivTotalIV').textContent = `${data.analysis.total_iv} / ${data.analysis.max_total_iv}`;
+    
+    // Color-code the probability
+    const probDiv = document.getElementById('ivProbBetter');
+    const colorMap = {
+      blue: '#2196F3',
+      green: '#4CAF50',
+      yellow: '#FFC107',
+      red: '#F44336'
+    };
+    probDiv.innerHTML = `<span style="color: ${colorMap[data.analysis.rarity_color]}; text-shadow: 0 0 10px ${colorMap[data.analysis.rarity_color]}66;">
+      ${data.analysis.prob_better}%
+    </span>`;
+
+    // Populate stat comparison
+    const statsOrder = ['Attack', 'Defense', 'Speed', 'Sp. Attack', 'Sp. Defense', 'HP'];
+    const statsList = document.getElementById('ivStatsList');
+    statsList.innerHTML = statsOrder.map(stat => {
+      const match = data.stats.match_percent[stat];
+      const your = data.stats.your[stat];
+      const perfect = data.stats.perfect[stat];
+      
+      return `
+        <div style="display: flex; justify-content: space-between; align-items: center; padding: 6px; background: rgba(0, 0, 0, 0.2); border-radius: 4px;">
+          <span style="color: #9fb0c8; font-weight: 600;">${stat}:</span>
+          <div style="display: flex; gap: 12px; align-items: center;">
+            <span style="color: #00ffff;">${your} / ${perfect}</span>
+            <span style="color: ${match >= 95 ? '#4CAF50' : match >= 85 ? '#FFC107' : '#F44336'}; font-weight: 700;">
+              ${match}%
+            </span>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    // Populate IV values
+    const ivOrder = ['HP', 'Attack', 'Defense', 'Sp. Attack', 'Sp. Defense', 'Speed'];
+    const ivList = document.getElementById('ivValuesList');
+    ivList.innerHTML = ivOrder.map(stat => {
+      const iv = data.ivs[stat];
+      const color = iv === 31 ? '#4CAF50' : iv >= 25 ? '#FFC107' : '#F44336';
+      
+      return `
+        <div style="text-align: center; padding: 6px; background: rgba(0, 0, 0, 0.2); border-radius: 4px;">
+          <div style="color: #9fb0c8; font-size: 11px;">${stat.replace('Sp. ', 'Sp')}</div>
+          <div style="color: ${color}; font-weight: 700; font-size: 14px;">${iv}</div>
+        </div>
+      `;
+    }).join('');
+
+    // Show results
+    resultsDiv.style.display = 'block';
+    
+    // Smooth scroll to results
+    resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  } catch (error) {
+    alert(`Error: ${error.message}`);
+  } finally {
+    btn.textContent = 'Analyze IVs';
+    btn.disabled = false;
+  }
+});
+</script>
+
+    <h3 style="margin-top: 25px;">Results</h3>
+    
+    <!-- Pokémon Cards Container -->
+    <div id="cardsContainer">
+        <div class="empty-state">
+          <div class="loader"></div>
+          <div style="margin-top: 10px;">Click an area on the map<br>or use the filters above</div>
+        </div>
+    </div>
+
+  </div>
+
+  <!-- Map Container -->
+  <div id="map"></div>
+
+  <!-- Particle Background Script -->
+  <script>
+    // Simple particle effect
+    const canvas = document.getElementById('particles-canvas');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const particles = [];
+    const particleCount = 100;
+
+    class Particle {
+      constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height;
+        this.size = Math.random() * 2 + 0.5;
+        this.speedX = Math.random() * 0.5 - 0.25;
+        this.speedY = Math.random() * 0.5 - 0.25;
+        this.opacity = Math.random() * 0.5 + 0.2;
+      }
+
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+
+        if (this.x > canvas.width) this.x = 0;
+        if (this.x < 0) this.x = canvas.width;
+        if (this.y > canvas.height) this.y = 0;
+        if (this.y < 0) this.y = canvas.height;
+      }
+
+      draw() {
+        ctx.fillStyle = `rgba(0, 255, 255, ${this.opacity})`;
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    for (let i = 0; i < particleCount; i++) {
+      particles.push(new Particle());
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      
+      for (let i = 0; i < particles.length; i++) {
+        particles[i].update();
+        particles[i].draw();
+        
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const distance = Math.sqrt(dx * dx + dy * dy);
+          
+          if (distance < 100) {
+            ctx.strokeStyle = `rgba(0, 255, 255, ${0.1 * (1 - distance / 100)})`;
+            ctx.lineWidth = 0.5;
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.stroke();
+          }
+        }
+      }
+      
+      requestAnimationFrame(animateParticles);
+    }
+
+    animateParticles();
+
+    window.addEventListener('resize', () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  </script>
+<script>
+async function loadRegions() {
+    try {
+        const res = await fetch("/api/regions");
+        const regions = await res.json();
+
+        const regionSelect = document.getElementById("regionSelect");
+        regionSelect.innerHTML = "";  // Clear old Kanto/Johto
+
+        regions.forEach(r => {
+            const opt = document.createElement("option");
+            opt.value = r;
+            opt.textContent = r;
+            regionSelect.appendChild(opt);
+        });
+    } catch (err) {
+        console.error("Failed loading regions:", err);
+    }
+}
+
+// Load regions when page opens
+loadRegions();
+</script>
+
+  <!-- JavaScript application file -->
+  <script src="app.js"></script>
+</body>
+</html>
